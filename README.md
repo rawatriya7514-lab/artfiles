@@ -76,8 +76,8 @@ Artfiles incorporates commercial-grade anti-tamper and reverse-engineering prote
 
 ## 📥 Official Downloads
 
-- **Official Release APK (Artfiles.apk)**: [Download the latest release](https://github.com/rawatriya7514-lab/artraw-files/releases/latest)
-- **Full Project Source ZIP**: [Download the latest source](https://github.com/rawatriya7514-lab/artraw-files/releases/latest)
+- **Official Release APK (Artfiles.apk)**: [Download the latest release](https://github.com/rawatriya7514-lab/artfiles/releases/latest)
+- **Full Project Source ZIP**: [Download the latest source](https://github.com/rawatriya7514-lab/artfiles/releases/latest)
 - Local build output: `/sdcard/Download/Artfiles.apk` after running `bash build.sh`.
 
 ---
