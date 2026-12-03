@@ -41,8 +41,8 @@ object UpdateChecker {
     private const val KEY_DISMISSED_VERSION = "dismissed_version"
 
     // Fallback constants if PackageManager is unavailable
-    const val CURRENT_VERSION = "1.3.2"
-    const val CURRENT_VERSION_CODE = 9
+    const val CURRENT_VERSION = "1.3.3"
+    const val CURRENT_VERSION_CODE = 10
 
     /**
      * Dynamically reads installed app version from PackageManager.

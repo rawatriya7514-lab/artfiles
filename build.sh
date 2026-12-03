@@ -27,11 +27,15 @@ RELEASE_KEY_PASS="${RELEASE_KEY_PASS:-artraw123}"
 DOWNLOAD_DIR="/sdcard/Download"
 mkdir -p "$DOWNLOAD_DIR"
 
+# Read version from AndroidManifest.xml so the APK version always matches the manifest.
+APP_VERSION_CODE=$(grep -oE 'android:versionCode="[0-9]+"' AndroidManifest.xml | head -1 | grep -oE '[0-9]+')
+APP_VERSION_NAME=$(grep -oE 'android:versionName="[^"]+"' AndroidManifest.xml | head -1 | grep -oE '"[^"]+"' | tr -d '"')
+
 echo "========================================================"
 echo "  ArtFiles — Production APK Build Pipeline"
 echo "========================================================"
 echo "  Package ID:    com.artraw.files"
-echo "  Version:       1.3.2 (versionCode: 9)"
+echo "  Version:       $APP_VERSION_NAME (versionCode: $APP_VERSION_CODE)"
 echo "  Target SDK:    API 35 (Android 15)"
 echo "  Min SDK:       21"
 echo "  Keystore:      $RELEASE_KEYSTORE"
@@ -49,8 +53,8 @@ aapt2 link -I "$ANDROID_JAR" \
     --manifest AndroidManifest.xml \
     --min-sdk-version 21 \
     --target-sdk-version 35 \
-    --version-code 6 \
-    --version-name "1.2.3" \
+    --version-code "$APP_VERSION_CODE" \
+    --version-name "$APP_VERSION_NAME" \
     --java build/gen \
     -o build/base.apk \
     build/base_res.zip
@@ -132,7 +136,7 @@ cp build/artifacts/Artfiles.apk "$DOWNLOAD_DIR/Artfiles.apk"
 # Also copy source ZIP
 python3 -c "
 import os, zipfile
-target = '$DOWNLOAD_DIR/Artfiles-v1.3.2-SourceCode.zip'
+target = '$DOWNLOAD_DIR/Artfiles-v$APP_VERSION_NAME-SourceCode.zip'
 if os.path.exists(target):
     os.remove(target)
 with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as zf:
@@ -164,9 +168,9 @@ echo "  Signature Verification:"
 apksigner verify -v "$DOWNLOAD_DIR/Artfiles.apk" 2>&1 | grep -E "Verifies|v1 scheme|v2 scheme|v3 scheme"
 
 echo ""
-echo "  Source ZIP:    $DOWNLOAD_DIR/Artfiles-v1.3.2-SourceCode.zip"
+echo "  Source ZIP:    $DOWNLOAD_DIR/Artfiles-v$APP_VERSION_NAME-SourceCode.zip"
 echo "  Source SHA-256:"
-sha256sum "$DOWNLOAD_DIR/Artfiles-v1.3.2-SourceCode.zip" | cut -d' ' -f1
+sha256sum "$DOWNLOAD_DIR/Artfiles-v$APP_VERSION_NAME-SourceCode.zip" | cut -d' ' -f1
 
 echo ""
 echo "========================================================"

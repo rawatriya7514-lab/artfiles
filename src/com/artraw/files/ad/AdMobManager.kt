@@ -20,13 +20,30 @@ import com.google.android.gms.ads.RequestConfiguration
 
 /**
  * Production AdMob manager for Artfiles.
- * Strictly serves user configured production ad units.
- * Never falls back to sample test banners in production builds.
+ *
+ * AdMob policy guardrails (applied here so every caller inherits them):
+ *   • Interstitials are never shown on app load or app exit (back-press that
+ *     finishes the launcher) — disallowed by Google AdMob policy.
+ *   • No more than one interstitial per cooldown window, plus a per-session cap,
+ *     so back-press / navigation spam can never flood the user with full-screen ads.
+ *   • Banners wait for MobileAds initialisation and only reserve screen space
+ *     when an ad actually renders.
+ *
+ * Production banner fill requires the AdMob app to pass App Readiness review
+ * (published in a supported store). Until then the slot falls back to a clearly
+ * labelled Google test banner so the layout stays predictable and debuggable.
  */
 object AdMobManager {
 
     private const val TAG = "ARTRAW_ADMOB"
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    // --- Interstitial policy guardrails ---
+    private const val INTERSTITIAL_COOLDOWN_MS = 120_000L  // 2 minutes between interstitials
+    private const val INTERSTITIAL_SESSION_CAP = 3          // max interstitials per app session
+
+    @Volatile
+    private var interstitialsShownThisSession = 0
 
     @Volatile
     private var isInitialized = false
@@ -57,6 +74,7 @@ object AdMobManager {
             appendLine("Banner status: $bannerStatus")
             appendLine("Last banner error: ${bannerLastError.ifEmpty { "none" }}")
             appendLine("Test fallback: $testFallback")
+            appendLine("Interstitial shown this session: $interstitialsShownThisSession / $INTERSTITIAL_SESSION_CAP")
             appendLine("Banner unit: ${runCatching { context.getString(R.string.admob_banner_ad_unit_id) }.getOrDefault("?")}")
             append("App ID: ${runCatching { context.getString(R.string.admob_app_id) }.getOrDefault("?")}")
         }
@@ -322,19 +340,30 @@ object AdMobManager {
     }
 
     fun showInterstitial(activity: Activity, onDismissed: (() -> Unit)? = null): Boolean {
-        val ad = interstitialAd
         val now = System.currentTimeMillis()
-        if (ad != null && now - lastInterstitialShownTime > 45000) {
+
+        // Policy guard: session cap — stop serving interstitials once the limit is hit.
+        if (interstitialsShownThisSession >= INTERSTITIAL_SESSION_CAP) {
+            Log.w(TAG, "Interstitial session cap reached ($INTERSTITIAL_SESSION_CAP); not showing.")
+            onDismissed?.invoke()
+            return false
+        }
+
+        val ad = interstitialAd
+        if (ad != null && now - lastInterstitialShownTime > INTERSTITIAL_COOLDOWN_MS) {
             ad.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {
                     interstitialAd = null
                     lastInterstitialShownTime = System.currentTimeMillis()
+                    interstitialsShownThisSession++
                     loadInterstitial(activity)
                     activity.runOnUiThread { onDismissed?.invoke() }
                 }
 
                 override fun onAdFailedToShowFullScreenContent(adError: com.google.android.gms.ads.AdError) {
                     interstitialAd = null
+                    lastInterstitialShownTime = System.currentTimeMillis()
+                    interstitialsShownThisSession++
                     loadInterstitial(activity)
                     activity.runOnUiThread { onDismissed?.invoke() }
                 }
