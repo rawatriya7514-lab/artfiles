@@ -40,6 +40,28 @@ object AdMobManager {
     /** One live request chain per banner container, so stale retries cannot fight. */
     private val bannerTokens = java.util.WeakHashMap<android.widget.FrameLayout, Int>()
 
+    // --- Diagnostics (surfaced from Settings -> long-press version) ---
+    @Volatile
+    private var bannerStatus: String = "not requested"
+
+    @Volatile
+    private var bannerLastError: String = ""
+
+    fun diagnostics(context: Context): String {
+        val enabled = try { context.resources.getBoolean(R.bool.admob_enabled) } catch (_: Throwable) { false }
+        val testFallback = try { context.resources.getBoolean(R.bool.admob_test_fallback) } catch (_: Throwable) { false }
+        return buildString {
+            appendLine("AdMob enabled: $enabled")
+            appendLine("SDK initialised: $isInitialized")
+            appendLine("SDK ready: $isReady")
+            appendLine("Banner status: $bannerStatus")
+            appendLine("Last banner error: ${bannerLastError.ifEmpty { "none" }}")
+            appendLine("Test fallback: $testFallback")
+            appendLine("Banner unit: ${runCatching { context.getString(R.string.admob_banner_ad_unit_id) }.getOrDefault("?")}")
+            append("App ID: ${runCatching { context.getString(R.string.admob_app_id) }.getOrDefault("?")}")
+        }
+    }
+
     fun init(context: Context) {
         if (isInitialized) return
         synchronized(this) {
@@ -69,6 +91,14 @@ object AdMobManager {
             } catch (t: Throwable) {
                 Log.e(TAG, "MobileAds init error: ${t.message}", t)
             }
+        }
+    }
+
+    private fun testFallbackEnabled(activity: Activity): Boolean {
+        return try {
+            activity.resources.getBoolean(R.bool.admob_test_fallback)
+        } catch (_: Throwable) {
+            true
         }
     }
 
@@ -125,7 +155,16 @@ object AdMobManager {
 
         val token = (bannerTokens[container] ?: 0) + 1
         bannerTokens[container] = token
-        return setupBannerView(activity, container, targetAdUnitId, token, retryCount = 0)
+        bannerStatus = "requesting production"
+        bannerLastError = ""
+        return setupBannerView(
+            activity = activity,
+            container = container,
+            adUnitId = targetAdUnitId,
+            token = token,
+            isTestUnit = false,
+            retryCount = 0
+        )
     }
 
     private fun setupBannerView(
@@ -133,6 +172,7 @@ object AdMobManager {
         container: FrameLayout,
         adUnitId: String,
         token: Int,
+        isTestUnit: Boolean,
         retryCount: Int = 0
     ): AdView {
         val adView = AdView(activity).apply {
@@ -155,6 +195,8 @@ object AdMobManager {
             override fun onAdLoaded() {
                 super.onAdLoaded()
                 if (bannerTokens[container] != token) return
+                bannerStatus = if (isTestUnit) "test ad shown" else "production ad shown"
+                bannerLastError = ""
                 Log.i(TAG, "Banner loaded successfully! (Unit: $adUnitId, Size: ${adView.adSize})")
                 activity.runOnUiThread {
                     if (!activity.isFinishing && !activity.isDestroyed) {
@@ -166,26 +208,34 @@ object AdMobManager {
             override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                 super.onAdFailedToLoad(loadAdError)
                 if (bannerTokens[container] != token) return
+                bannerLastError = "code ${loadAdError.code}: ${loadAdError.message}"
                 Log.w(TAG, "Banner failed to load ($adUnitId) [code ${loadAdError.code}]: ${loadAdError.message}")
 
-                // Exponential backoff retry for production banner ad (up to 4 attempts: 5s, 15s, 30s, 60s)
-                if (retryCount < 4) {
-                    val delay = when (retryCount) {
-                        0 -> 5000L
-                        1 -> 15000L
-                        2 -> 30000L
-                        else -> 60000L
-                    }
+                if (!isTestUnit && retryCount < 2) {
+                    // One quick retry for transient network / no-fill hiccups.
+                    val delay = if (retryCount == 0) 4000L else 8000L
+                    bannerStatus = "retrying production (${retryCount + 1}/2)"
                     mainHandler.postDelayed({
-                        if (!activity.isFinishing && !activity.isDestroyed) {
-                            Log.d(TAG, "Retrying production banner load (attempt ${retryCount + 1})")
-                            if (bannerTokens[container] == token) {
-                                setupBannerView(activity, container, adUnitId, token, retryCount + 1)
-                            }
+                        if (!activity.isFinishing && !activity.isDestroyed && bannerTokens[container] == token) {
+                            setupBannerView(activity, container, adUnitId, token, isTestUnit = false, retryCount = retryCount + 1)
                         }
                     }, delay)
+                } else if (!isTestUnit && testFallbackEnabled(activity)) {
+                    // Production unit has no inventory for this app right now. Show a
+                    // Google test banner so the slot still works and stays debuggable.
+                    bannerStatus = "production no fill -> test fallback"
+                    Log.i(TAG, "Falling back to the Google test banner unit.")
+                    setupBannerView(
+                        activity = activity,
+                        container = container,
+                        adUnitId = AppSecurity.TEST_BANNER_ID,
+                        token = token,
+                        isTestUnit = true,
+                        retryCount = 0
+                    )
                 } else {
                     // Give the space back instead of leaving an empty "sponsored" strip.
+                    bannerStatus = "no ad (slot hidden)"
                     activity.runOnUiThread {
                         if (!activity.isFinishing && !activity.isDestroyed) {
                             container.visibility = View.GONE

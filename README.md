@@ -1,5 +1,9 @@
 # Artfiles — Modern, Fast & Private Android Storage & Gallery Manager
 
+> **v1.3.2 — Ad delivery pass.** Production banner is retried twice, then falls back to a
+> labelled Google test banner instead of collapsing the slot; Settings → long-press the
+> version row shows live ad diagnostics (SDK state, last error code, unit IDs).
+>
 > **v1.3.1 — Speed & ads pass.** Recent feed is MediaStore-first (no full-storage scan),
 > "View all" returns the complete list, ad slots only reserve space when a banner fills,
 > and the first-launch double load is gone.
@@ -9,7 +13,7 @@
 > (spring press, reading-order reveals, screen entrances).
 
 **Package ID**: `com.artraw.files`  
-**Version**: `1.3.1` (Version Code `8`)  
+**Version**: `1.3.2` (Version Code `9`)  
 **Target SDK**: Android 15 (API Level 35) / Android 16 Compatible  
 **Architecture**: Native Kotlin + Android SDK + Material 3 Design  
 **License**: Proprietary & Confidential — All Rights Reserved (Closed Source)

@@ -79,9 +79,35 @@ class SettingsActivity : BaseActivity() {
                 android.widget.Toast.makeText(this, "Checking for updates…", android.widget.Toast.LENGTH_SHORT).show()
                 com.artraw.files.util.UpdateChecker.checkForUpdates(this, force = true)
             }
+            tv.setOnLongClickListener {
+                showAdDiagnostics()
+                true
+            }
         }
 
         updatePermissionStatus()
+    }
+
+
+    /** Long-press the version row to see why an ad did or did not render. */
+    private fun showAdDiagnostics() {
+        val report = com.artraw.files.ad.AdMobManager.diagnostics(this)
+        AlertDialog.Builder(this)
+            .setTitle("Ad diagnostics")
+            .setMessage(report)
+            .setPositiveButton("Copy") { _, _ ->
+                try {
+                    val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                        as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(
+                        android.content.ClipData.newPlainText("Artfiles ad diagnostics", report)
+                    )
+                    android.widget.Toast.makeText(this, "Copied", android.widget.Toast.LENGTH_SHORT).show()
+                } catch (_: Throwable) {
+                }
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun setupListeners() {

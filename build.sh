@@ -31,7 +31,7 @@ echo "========================================================"
 echo "  ArtFiles — Production APK Build Pipeline"
 echo "========================================================"
 echo "  Package ID:    com.artraw.files"
-echo "  Version:       1.3.1 (versionCode: 8)"
+echo "  Version:       1.3.2 (versionCode: 9)"
 echo "  Target SDK:    API 35 (Android 15)"
 echo "  Min SDK:       21"
 echo "  Keystore:      $RELEASE_KEYSTORE"
@@ -132,7 +132,7 @@ cp build/artifacts/Artfiles.apk "$DOWNLOAD_DIR/Artfiles.apk"
 # Also copy source ZIP
 python3 -c "
 import os, zipfile
-target = '$DOWNLOAD_DIR/Artfiles-v1.3.1-SourceCode.zip'
+target = '$DOWNLOAD_DIR/Artfiles-v1.3.2-SourceCode.zip'
 if os.path.exists(target):
     os.remove(target)
 with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as zf:
@@ -164,9 +164,9 @@ echo "  Signature Verification:"
 apksigner verify -v "$DOWNLOAD_DIR/Artfiles.apk" 2>&1 | grep -E "Verifies|v1 scheme|v2 scheme|v3 scheme"
 
 echo ""
-echo "  Source ZIP:    $DOWNLOAD_DIR/Artfiles-v1.3.1-SourceCode.zip"
+echo "  Source ZIP:    $DOWNLOAD_DIR/Artfiles-v1.3.2-SourceCode.zip"
 echo "  Source SHA-256:"
-sha256sum "$DOWNLOAD_DIR/Artfiles-v1.3.1-SourceCode.zip" | cut -d' ' -f1
+sha256sum "$DOWNLOAD_DIR/Artfiles-v1.3.2-SourceCode.zip" | cut -d' ' -f1
 
 echo ""
 echo "========================================================"

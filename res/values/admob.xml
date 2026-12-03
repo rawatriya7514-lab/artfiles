@@ -9,6 +9,11 @@
     <!-- Master AdMob feature toggle -->
     <bool name="admob_enabled">true</bool>
 
+    <!-- When the production unit returns no fill after two attempts, render a clearly
+         labelled Google test banner instead of collapsing the slot. Turn this off for
+         store builds once the AdMob app is approved and filling. -->
+    <bool name="admob_test_fallback">true</bool>
+
     <!-- AdMob Production App ID -->
     <string name="admob_app_id" translatable="false">ca-app-pub-7925407604309207~4393395283</string>
 
