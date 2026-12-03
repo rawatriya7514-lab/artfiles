@@ -125,15 +125,25 @@ class FileListAdapter(
                 4 -> (colWidth * 1.00f).toInt()
                 else -> (colWidth * 1.05f).toInt()
             }
-            view.layoutParams = android.widget.AbsListView.LayoutParams(
-                android.widget.AbsListView.LayoutParams.MATCH_PARENT, itemHeight
-            )
+            // Only re-assign LayoutParams when the size actually changes: doing it on
+            // every bind forces a requestLayout pass and makes the grid stutter.
+            val current = view.layoutParams
+            if (current == null || current.width != android.widget.AbsListView.LayoutParams.MATCH_PARENT ||
+                current.height != itemHeight
+            ) {
+                view.layoutParams = android.widget.AbsListView.LayoutParams(
+                    android.widget.AbsListView.LayoutParams.MATCH_PARENT, itemHeight
+                )
+            }
 
             val thumbFrame = view.findViewById<View>(R.id.frameGridThumbnail)
             thumbFrame?.layoutParams?.let { lp ->
                 val ratio = if (cols == 1) 0.72f else 0.68f
-                lp.height = (itemHeight * ratio).toInt()
-                thumbFrame.layoutParams = lp
+                val targetHeight = (itemHeight * ratio).toInt()
+                if (lp.height != targetHeight) {
+                    lp.height = targetHeight
+                    thumbFrame.layoutParams = lp
+                }
             }
         }
 

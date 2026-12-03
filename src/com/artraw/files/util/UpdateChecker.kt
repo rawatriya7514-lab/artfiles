@@ -32,17 +32,17 @@ object UpdateChecker {
 
     private const val TAG = "ARTRAW_UPDATE"
     private const val GITHUB_API_URL =
-        "https://api.github.com/repos/rawatriya7514-lab/artraw-files/releases/latest"
+        "https://api.github.com/repos/rawatriya7514-lab/artfiles/releases/latest"
     private const val GITHUB_RELEASES_URL =
-        "https://github.com/rawatriya7514-lab/artraw-files/releases"
+        "https://github.com/rawatriya7514-lab/artfiles/releases"
 
     private const val PREFS_NAME = "artfiles_update_prefs"
     private const val KEY_LAST_CHECK_TIME = "last_check_time"
     private const val KEY_DISMISSED_VERSION = "dismissed_version"
 
     // Fallback constants if PackageManager is unavailable
-    const val CURRENT_VERSION = "1.2.3"
-    const val CURRENT_VERSION_CODE = 6
+    const val CURRENT_VERSION = "1.3.1"
+    const val CURRENT_VERSION_CODE = 8
 
     /**
      * Dynamically reads installed app version from PackageManager.

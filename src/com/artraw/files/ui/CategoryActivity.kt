@@ -449,7 +449,8 @@ class CategoryActivity : BaseActivity() {
         executor.execute {
             val items: List<FileItem> = try {
                 if (catId == "recent") {
-                    repository.getRecentFiles(50)
+                    // "Recent" is a real listing, not a teaser: return the full feed.
+                    repository.getRecentFiles(1000)
                 } else {
                     val cat = FileCategory.fromId(catId)
                     repository.getCategoryFiles(cat, maxDepth = 6, maxResults = 1000)

@@ -31,7 +31,7 @@ echo "========================================================"
 echo "  ArtFiles — Production APK Build Pipeline"
 echo "========================================================"
 echo "  Package ID:    com.artraw.files"
-echo "  Version:       1.3.0 (versionCode: 7)"
+echo "  Version:       1.3.1 (versionCode: 8)"
 echo "  Target SDK:    API 35 (Android 15)"
 echo "  Min SDK:       21"
 echo "  Keystore:      $RELEASE_KEYSTORE"
@@ -132,7 +132,7 @@ cp build/artifacts/Artfiles.apk "$DOWNLOAD_DIR/Artfiles.apk"
 # Also copy source ZIP
 python3 -c "
 import os, zipfile
-target = '$DOWNLOAD_DIR/Artfiles-v1.3.0-SourceCode.zip'
+target = '$DOWNLOAD_DIR/Artfiles-v1.3.1-SourceCode.zip'
 if os.path.exists(target):
     os.remove(target)
 with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as zf:

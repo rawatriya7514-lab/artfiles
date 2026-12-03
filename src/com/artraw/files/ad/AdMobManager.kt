@@ -31,6 +31,15 @@ object AdMobManager {
     @Volatile
     private var isInitialized = false
 
+    @Volatile
+    private var isReady = false
+
+    /** Requests that arrived before the SDK finished initialising (first launch). */
+    private val pendingRequests = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
+    /** One live request chain per banner container, so stale retries cannot fight. */
+    private val bannerTokens = java.util.WeakHashMap<android.widget.FrameLayout, Int>()
+
     fun init(context: Context) {
         if (isInitialized) return
         synchronized(this) {
@@ -38,6 +47,8 @@ object AdMobManager {
             try {
                 if (!context.resources.getBoolean(R.bool.admob_enabled)) {
                     Log.d(TAG, "AdMob is disabled in configuration.")
+                    isInitialized = true
+                    isReady = true
                     return
                 }
                 // AdMob Qualification & Policy Compliance: Declare COPPA & rating
@@ -48,13 +59,28 @@ object AdMobManager {
                     .build()
                 MobileAds.setRequestConfiguration(reqConfig)
 
-                MobileAds.initialize(context.applicationContext) { status ->
-                    Log.d(TAG, "MobileAds initialized: $status")
-                }
                 isInitialized = true
+                MobileAds.initialize(context.applicationContext) { status ->
+                    Log.i(TAG, "MobileAds initialised: $status")
+                    isReady = true
+                    drainPendingRequests()
+                }
                 Log.d(TAG, "MobileAds initialization dispatched.")
             } catch (t: Throwable) {
                 Log.e(TAG, "MobileAds init error: ${t.message}", t)
+            }
+        }
+    }
+
+    private fun drainPendingRequests() {
+        if (pendingRequests.isEmpty()) return
+        val queued = pendingRequests.toList()
+        pendingRequests.clear()
+        for (task in queued) {
+            try {
+                task.invoke()
+            } catch (t: Throwable) {
+                Log.e(TAG, "Queued ad request failed: ${t.message}", t)
             }
         }
     }
@@ -87,8 +113,8 @@ object AdMobManager {
 
         init(activity)
 
-        // Ensure container is measured and visible
-        container.visibility = View.VISIBLE
+        // Never reserve screen space for an ad that has not rendered yet.
+        container.visibility = View.GONE
 
         val rawId = try {
             activity.getString(R.string.admob_banner_ad_unit_id)
@@ -97,18 +123,22 @@ object AdMobManager {
         }
         val targetAdUnitId = AppSecurity.resolveAdUnitId(rawId)
 
-        return setupBannerView(activity, container, targetAdUnitId, retryCount = 0)
+        val token = (bannerTokens[container] ?: 0) + 1
+        bannerTokens[container] = token
+        return setupBannerView(activity, container, targetAdUnitId, token, retryCount = 0)
     }
 
     private fun setupBannerView(
         activity: Activity,
         container: FrameLayout,
         adUnitId: String,
+        token: Int,
         retryCount: Int = 0
     ): AdView {
         val adView = AdView(activity).apply {
             this.adUnitId = adUnitId
             setAdSize(getAdaptiveBannerAdSize(activity))
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
 
         val params = FrameLayout.LayoutParams(
@@ -124,6 +154,7 @@ object AdMobManager {
         adView.adListener = object : AdListener() {
             override fun onAdLoaded() {
                 super.onAdLoaded()
+                if (bannerTokens[container] != token) return
                 Log.i(TAG, "Banner loaded successfully! (Unit: $adUnitId, Size: ${adView.adSize})")
                 activity.runOnUiThread {
                     if (!activity.isFinishing && !activity.isDestroyed) {
@@ -134,6 +165,7 @@ object AdMobManager {
 
             override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                 super.onAdFailedToLoad(loadAdError)
+                if (bannerTokens[container] != token) return
                 Log.w(TAG, "Banner failed to load ($adUnitId) [code ${loadAdError.code}]: ${loadAdError.message}")
 
                 // Exponential backoff retry for production banner ad (up to 4 attempts: 5s, 15s, 30s, 60s)
@@ -147,19 +179,42 @@ object AdMobManager {
                     mainHandler.postDelayed({
                         if (!activity.isFinishing && !activity.isDestroyed) {
                             Log.d(TAG, "Retrying production banner load (attempt ${retryCount + 1})")
-                            setupBannerView(activity, container, adUnitId, retryCount + 1)
+                            if (bannerTokens[container] == token) {
+                                setupBannerView(activity, container, adUnitId, token, retryCount + 1)
+                            }
                         }
                     }, delay)
+                } else {
+                    // Give the space back instead of leaving an empty "sponsored" strip.
+                    activity.runOnUiThread {
+                        if (!activity.isFinishing && !activity.isDestroyed) {
+                            container.visibility = View.GONE
+                        }
+                    }
                 }
             }
         }
 
-        try {
-            val adRequest = AdRequest.Builder().build()
-            adView.loadAd(adRequest)
-            Log.d(TAG, "Banner load request sent for unit: $adUnitId")
-        } catch (t: Throwable) {
-            Log.e(TAG, "adView.loadAd error: ${t.message}", t)
+        val request: () -> Unit = {
+            mainHandler.post {
+                try {
+                    adView.loadAd(AdRequest.Builder().build())
+                    Log.d(TAG, "Banner load request sent for unit: $adUnitId")
+                } catch (t: Throwable) {
+                    Log.e(TAG, "adView.loadAd error: ${t.message}", t)
+                }
+            }
+        }
+
+        if (isReady) {
+            request()
+        } else {
+            // First launch: the SDK is still warming up. Fire as soon as it is ready,
+            // and fall back after 3 s in case the callback never arrives (offline).
+            pendingRequests.add(request)
+            mainHandler.postDelayed({
+                if (!isReady) drainPendingRequests()
+            }, 3000)
         }
 
         return adView

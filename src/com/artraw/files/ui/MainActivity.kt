@@ -44,6 +44,7 @@ class MainActivity : BaseActivity() {
     private lateinit var repository: FileRepository
     private lateinit var settingsManager: SettingsManager
     private val executor = Executors.newSingleThreadExecutor()
+    private val monitorExecutor = Executors.newSingleThreadExecutor()
 
     private lateinit var layoutPermissionBanner: LinearLayout
     private lateinit var btnGrantPermission: Button
@@ -57,6 +58,9 @@ class MainActivity : BaseActivity() {
     private lateinit var tvRecentEmpty: TextView
     private lateinit var adViewContainer: FrameLayout
     private var adView: AdView? = null
+    private var isRecentLoading = false
+    private var isStorageLoading = false
+    private var lastBannerAttemptAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,6 +132,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun loadBanner() {
+        lastBannerAttemptAt = System.currentTimeMillis()
         adView = AdMobManager.loadBanner(this, adViewContainer)
     }
 
@@ -262,12 +267,15 @@ class MainActivity : BaseActivity() {
     }
 
     private fun loadStorageStats() {
+        if (isStorageLoading) return
+        isStorageLoading = true
         executor.execute {
             try {
                 val statsList = repository.getStorageStats()
                 val primary = statsList.firstOrNull { !it.isExternalSd } ?: return@execute
 
                 runOnUiThread {
+                    isStorageLoading = false
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     try {
                         tvStorageTitle.text = primary.name
@@ -289,16 +297,20 @@ class MainActivity : BaseActivity() {
                     }
                 }
             } catch (e: Exception) {
+                isStorageLoading = false
                 Log.e("MainActivity", "Error calculating storage stats", e)
             }
         }
     }
 
     private fun loadRecentFiles() {
+        if (isRecentLoading) return
+        isRecentLoading = true
         executor.execute {
             try {
                 val recent = repository.getRecentFiles(limit = 6)
                 runOnUiThread {
+                    isRecentLoading = false
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     try {
                         val animateRows = layoutRecentList.childCount <= 1 &&
@@ -368,6 +380,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             } catch (e: Exception) {
+                isRecentLoading = false
                 Log.e("MainActivity", "Error fetching recent files", e)
             }
         }
@@ -487,20 +500,36 @@ class MainActivity : BaseActivity() {
         super.onResume()
         try {
             adView?.resume()
+            val now = System.currentTimeMillis()
+            if (adViewContainer.visibility != View.VISIBLE && now - lastBannerAttemptAt > 30_000L) {
+                lastBannerAttemptAt = now
+                loadBanner()
+            }
         } catch (_: Throwable) {}
         checkPermissionsAndLoad()
         updateDeviceMonitorPreview()
     }
 
     private fun updateDeviceMonitorPreview() {
-        try {
-            val thermal = com.artraw.files.monitor.ThermalMonitorManager.getThermalSnapshot(this)
-            val cpu = com.artraw.files.monitor.DeviceHardwareHelper.getCpuSnapshot()
-            findViewById<TextView>(R.id.tvMainLiveTempBadge)?.text = "${String.format("%.1f", thermal.currentTempCelsius)}°C"
-            findViewById<TextView>(R.id.tvMainCpuSummary)?.text = "${cpu.coreCount} Cores • ${cpu.governor}"
-            val hasUsage = com.artraw.files.monitor.AppUsageHelper.hasUsagePermission(this)
-            findViewById<TextView>(R.id.tvMainUsageSummary)?.text = if (hasUsage) "Live Timeline →" else "Tap to Grant →"
-        } catch (_: Throwable) {}
+        // /proc and /sys reads never belong on the main thread.
+        monitorExecutor.execute {
+            val snapshot = try {
+                val thermal = com.artraw.files.monitor.ThermalMonitorManager.getThermalSnapshot(this)
+                val cpu = com.artraw.files.monitor.DeviceHardwareHelper.getCpuSnapshot()
+                val hasUsage = com.artraw.files.monitor.AppUsageHelper.hasUsagePermission(this)
+                Triple(thermal.currentTempCelsius, "${cpu.coreCount} Cores • ${cpu.governor}", hasUsage)
+            } catch (_: Throwable) {
+                return@execute
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                findViewById<TextView>(R.id.tvMainLiveTempBadge)?.text =
+                    "${String.format("%.1f", snapshot.first)}°C"
+                findViewById<TextView>(R.id.tvMainCpuSummary)?.text = snapshot.second
+                findViewById<TextView>(R.id.tvMainUsageSummary)?.text =
+                    if (snapshot.third) "Live Timeline →" else "Tap to Grant →"
+            }
+        }
     }
 
     override fun onPause() {
@@ -514,6 +543,7 @@ class MainActivity : BaseActivity() {
         try {
             adRetryRunnable?.let { adRetryHandler.removeCallbacks(it) }
             adView?.destroy()
+            monitorExecutor.shutdownNow()
         } catch (_: Throwable) {}
         super.onDestroy()
     }

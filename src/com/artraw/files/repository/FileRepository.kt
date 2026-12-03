@@ -250,7 +250,7 @@ class FileRepository(private val context: Context) {
 
                 while (c.moveToNext() && items.size < limit) {
                     val path = if (dataIdx != -1) c.getString(dataIdx) else null
-                    if (!path.isNullOrEmpty()) {
+                    if (!path.isNullOrEmpty() && !path.contains("/.")) {
                         val file = File(path)
                         if (file.exists() && !file.isDirectory) {
                             val name = if (nameIdx != -1) c.getString(nameIdx) ?: file.name else file.name
@@ -348,10 +348,13 @@ class FileRepository(private val context: Context) {
             }
         }
 
-        // 3. Fallback recursive scan if more items are needed
+        // 3. Fallback recursive scan if more items are needed. Time-boxed so a big
+        //    storage card can never turn a category tap into a multi-second wait.
         if (resultMap.size < maxResults) {
+            val scanDeadline = System.currentTimeMillis() + 1500L
             fun scanRecursive(dir: File, currentDepth: Int) {
                 if (currentDepth > maxDepth || resultMap.size >= maxResults) return
+                if (System.currentTimeMillis() > scanDeadline) return
                 if (PathSecurity.isAndroidRestrictedStorage(dir)) return
 
                 val files = dir.listFiles() ?: return
@@ -373,7 +376,7 @@ class FileRepository(private val context: Context) {
                             }
                         }
                     }
-                    if (resultMap.size >= maxResults) break
+                    if (resultMap.size >= maxResults || System.currentTimeMillis() > scanDeadline) break
                 }
             }
 
@@ -385,58 +388,74 @@ class FileRepository(private val context: Context) {
         return results
     }
 
+    /**
+     * Fast "recent files" feed.
+     *
+     * MediaStore already keeps an index sorted by DATE_MODIFIED, so the list can be
+     * produced in a few milliseconds. Only the folders people actually save into are
+     * inspected directly, and any extra filesystem walk is capped to two levels and a
+     * 200 ms budget so this call can never stall the home screen or a category page.
+     */
     fun getRecentFiles(limit: Int = 30): List<FileItem> {
-        val resultMap = LinkedHashMap<String, FileItem>()
+        val wanted = limit.coerceIn(1, 2000)
+        val resultMap = LinkedHashMap<String, FileItem>(wanted * 2)
 
-        // 1. Query MediaStore for recently added media/files
-        val mediaRecent = queryRecentMediaStore(limit)
-        for (item in mediaRecent) {
+        // 1. MediaStore: already deduplicated and sorted newest-first by the OS.
+        for (item in queryRecentMediaStore(wanted)) {
             resultMap[item.path] = item
         }
 
-        // 2. Direct inspection of frequent creation directories
+        // 2. The handful of folders users actually save into (single level, no recursion).
         val root = getPrimaryStorageRoot()
         val quickDirs = listOf(
             File(root, "Download"),
+            File(root, "Downloads"),
             File(root, "DCIM/Camera"),
             File(root, "DCIM"),
             File(root, "Pictures"),
-            File(root, "Documents")
+            File(root, "Pictures/Screenshots"),
+            File(root, "Movies"),
+            File(root, "Music"),
+            File(root, "Documents"),
+            File(root, "Android/media")
         )
         for (d in quickDirs) {
-            if (d.exists() && d.isDirectory) {
-                val files = d.listFiles() ?: continue
-                for (f in files) {
-                    if (!f.isDirectory && !f.name.startsWith(".")) {
-                        if (!resultMap.containsKey(f.absolutePath)) {
-                            resultMap[f.absolutePath] = mapToFileItem(f)
-                        }
-                    }
+            if (!d.isDirectory) continue
+            val files = d.listFiles() ?: continue
+            for (f in files) {
+                if (f.isDirectory || f.name.startsWith(".")) continue
+                if (!resultMap.containsKey(f.absolutePath)) {
+                    resultMap[f.absolutePath] = mapToFileItem(f)
                 }
             }
+            if (resultMap.size >= wanted * 4) break
         }
 
-        // 3. Shallow storage scan
-        fun scan(dir: File, depth: Int) {
-            if (depth > 4 || resultMap.size > 200) return
-            if (PathSecurity.isAndroidRestrictedStorage(dir)) return
-            val files = dir.listFiles() ?: return
-            for (f in files) {
-                if (f.name.startsWith(".")) continue
-                if (f.isDirectory) {
-                    scan(f, depth + 1)
-                } else {
-                    if (!resultMap.containsKey(f.absolutePath)) {
+        // 3. Only when the index is thin (brand-new device / no media) fall back to a
+        //    strictly time-boxed shallow walk. Never a full-storage traversal.
+        if (resultMap.size < wanted) {
+            val deadline = System.currentTimeMillis() + 200L
+            fun scan(dir: File, depth: Int) {
+                if (depth > 2 || resultMap.size >= wanted) return
+                if (System.currentTimeMillis() > deadline) return
+                if (PathSecurity.isAndroidRestrictedStorage(dir)) return
+                val files = dir.listFiles() ?: return
+                for (f in files) {
+                    if (f.name.startsWith(".")) continue
+                    if (f.isDirectory) {
+                        scan(f, depth + 1)
+                    } else if (!resultMap.containsKey(f.absolutePath)) {
                         resultMap[f.absolutePath] = mapToFileItem(f)
                     }
+                    if (resultMap.size >= wanted || System.currentTimeMillis() > deadline) return
                 }
             }
+            scan(root, 1)
         }
 
-        scan(root, 1)
-        val allFiles = resultMap.values.filter { it.file.exists() }.toMutableList()
-        allFiles.sortByDescending { it.lastModified }
-        return allFiles.take(limit)
+        return resultMap.values
+            .sortedByDescending { it.lastModified }
+            .take(wanted)
     }
 
     fun getLargeFiles(thresholdBytes: Long = 50L * 1024 * 1024, limit: Int = 50): List<FileItem> {
