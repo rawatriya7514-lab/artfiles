@@ -406,29 +406,38 @@ class FileRepository(private val context: Context) {
         }
 
         // 2. The handful of folders users actually save into (single level, no recursion).
+        //    Files are ordered first and only the newest few are converted to FileItems,
+        //    so a folder with thousands of photos costs a handful of stats, not thousands
+        //    of object builds.
         val root = getPrimaryStorageRoot()
-        val quickDirs = listOf(
-            File(root, "Download"),
-            File(root, "Downloads"),
-            File(root, "DCIM/Camera"),
-            File(root, "DCIM"),
-            File(root, "Pictures"),
-            File(root, "Pictures/Screenshots"),
-            File(root, "Movies"),
-            File(root, "Music"),
-            File(root, "Documents"),
-            File(root, "Android/media")
-        )
-        for (d in quickDirs) {
-            if (!d.isDirectory) continue
-            val files = d.listFiles() ?: continue
-            for (f in files) {
-                if (f.isDirectory || f.name.startsWith(".")) continue
+        if (resultMap.size < wanted) {
+            val quickDirs = listOf(
+                File(root, "Download"),
+                File(root, "Downloads"),
+                File(root, "DCIM/Camera"),
+                File(root, "DCIM"),
+                File(root, "Pictures"),
+                File(root, "Pictures/Screenshots"),
+                File(root, "Movies"),
+                File(root, "Music"),
+                File(root, "Documents"),
+                File(root, "Android/media")
+            )
+            val candidates = ArrayList<File>(64)
+            for (d in quickDirs) {
+                if (!d.isDirectory) continue
+                d.listFiles()?.forEach { f ->
+                    if (!f.isDirectory && !f.name.startsWith(".")) candidates.add(f)
+                }
+            }
+            candidates.sortByDescending { it.lastModified() }
+            val stopAt = wanted + 50
+            for (f in candidates) {
+                if (resultMap.size >= stopAt) break
                 if (!resultMap.containsKey(f.absolutePath)) {
                     resultMap[f.absolutePath] = mapToFileItem(f)
                 }
             }
-            if (resultMap.size >= wanted * 4) break
         }
 
         // 3. Only when the index is thin (brand-new device / no media) fall back to a
