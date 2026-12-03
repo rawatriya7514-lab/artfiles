@@ -164,9 +164,9 @@ echo "  Signature Verification:"
 apksigner verify -v "$DOWNLOAD_DIR/Artfiles.apk" 2>&1 | grep -E "Verifies|v1 scheme|v2 scheme|v3 scheme"
 
 echo ""
-echo "  Source ZIP:    $DOWNLOAD_DIR/Artfiles-v1.2.3-SourceCode.zip"
+echo "  Source ZIP:    $DOWNLOAD_DIR/Artfiles-v1.3.1-SourceCode.zip"
 echo "  Source SHA-256:"
-sha256sum "$DOWNLOAD_DIR/Artfiles-v1.2.3-SourceCode.zip" | cut -d' ' -f1
+sha256sum "$DOWNLOAD_DIR/Artfiles-v1.3.1-SourceCode.zip" | cut -d' ' -f1
 
 echo ""
 echo "========================================================"
