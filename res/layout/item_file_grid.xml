@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/ripple_aurora"
-    android:padding="3dp"
+    android:padding="4dp"
     android:clipToPadding="false">
 
     <LinearLayout
@@ -16,10 +16,10 @@
         <FrameLayout
             android:id="@+id/frameGridThumbnail"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
-            android:background="@drawable/bg_card_material"
+            android:layout_height="100dp"
+            android:background="@drawable/bg_ui_thumb"
             android:clipToOutline="true"
-            android:layout_marginBottom="3dp">
+            android:layout_marginBottom="4dp">
 
             <ImageView
                 android:id="@+id/imgGridIcon"
@@ -72,7 +72,8 @@
             android:ellipsize="middle"
             android:textStyle="bold"
             android:textColor="@color/aurora_text_primary"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
+            android:letterSpacing="-0.01"
             style="@style/Widget.ArtrawFiles.Text.Caption" />
 
         <TextView
@@ -83,7 +84,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:textColor="@color/aurora_text_secondary"
-            android:textSize="10sp"
+            android:textSize="9.5sp"
             style="@style/Widget.ArtrawFiles.Text.Caption" />
     </LinearLayout>
 

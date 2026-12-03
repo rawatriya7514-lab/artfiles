@@ -42,9 +42,10 @@
                 android:layout_marginStart="52dp"
                 android:text="Toolbox"
                 android:textColor="@color/aurora_text_primary"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:textStyle="bold"
-                android:fontFamily="sans-serif-medium" />
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="-0.01" />
         </RelativeLayout>
     </LinearLayout>
 
@@ -70,15 +71,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@drawable/bg_glass_clay_card_elevated"
-                android:padding="18dp"
+                android:background="@drawable/bg_ui_hero"
+                android:padding="20dp"
                 android:layout_marginBottom="18dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ARTFILES TOOLBOX"
-                    android:textColor="@color/aurora_primary"
+                    android:textColor="@color/aurora_text_tertiary"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.16"
@@ -90,7 +91,7 @@
                     android:layout_marginTop="6dp"
                     android:text="Clean, analyze and secure"
                     android:textColor="@color/aurora_text_primary"
-                    android:textSize="24sp"
+                    android:textSize="23sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium" />
 

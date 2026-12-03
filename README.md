@@ -1,7 +1,11 @@
 # Artfiles — Modern, Fast & Private Android Storage & Gallery Manager
 
+> **v1.3.0 — Quiet Craft UI pass.** Reworked home hero, floating dock, icon-led quick actions,
+> compact device strip, soft category washes, unified gallery palette and a calmer motion system
+> (spring press, reading-order reveals, screen entrances).
+
 **Package ID**: `com.artraw.files`  
-**Version**: `1.2.0` (Version Code `3`)  
+**Version**: `1.3.0` (Version Code `7`)  
 **Target SDK**: Android 15 (API Level 35) / Android 16 Compatible  
 **Architecture**: Native Kotlin + Android SDK + Material 3 Design  
 **License**: Proprietary & Confidential — All Rights Reserved (Closed Source)

@@ -52,6 +52,7 @@ class MainActivity : BaseActivity() {
     private lateinit var tvStorageUsed: TextView
     private lateinit var tvStorageFree: TextView
     private lateinit var ringStorage: RingProgressView
+    private lateinit var pbStorageBar: android.widget.ProgressBar
     private lateinit var layoutRecentList: LinearLayout
     private lateinit var tvRecentEmpty: TextView
     private lateinit var adViewContainer: FrameLayout
@@ -81,6 +82,7 @@ class MainActivity : BaseActivity() {
         setupListeners()
         initAdMob()
         setupBottomNavigation()
+        applyGreeting()
         applyEntranceMotion()
 
         // Check storage permission on app launch
@@ -98,6 +100,7 @@ class MainActivity : BaseActivity() {
         tvStorageUsed = findViewById(R.id.tvStorageUsed)
         tvStorageFree = findViewById(R.id.tvStorageFree)
         ringStorage = findViewById(R.id.ringStorage)
+        pbStorageBar = findViewById(R.id.pbStorageBar)
         layoutRecentList = findViewById(R.id.layoutRecentList)
         tvRecentEmpty = findViewById(R.id.tvRecentEmpty)
         adViewContainer = findViewById(R.id.adViewContainer)
@@ -243,6 +246,21 @@ class MainActivity : BaseActivity() {
         animator.start()
     }
 
+    private fun animateStorageBar(target: Int) {
+        if (!MotionUtils.enabled(this)) {
+            pbStorageBar.progress = target
+            return
+        }
+        val animator = android.animation.ValueAnimator.ofInt(0, target)
+        animator.duration = 820
+        animator.startDelay = 120
+        animator.interpolator = android.view.animation.DecelerateInterpolator(1.6f)
+        animator.addUpdateListener {
+            pbStorageBar.progress = it.animatedValue as Int
+        }
+        animator.start()
+    }
+
     private fun loadStorageStats() {
         executor.execute {
             try {
@@ -258,12 +276,13 @@ class MainActivity : BaseActivity() {
                             animate = MotionUtils.enabled(this@MainActivity)
                         )
                         animatePercent(primary.usedPercent)
+                        animateStorageBar(primary.usedPercent)
 
                         val usedStr = Formatters.formatFileSize(primary.usedBytes)
                         val totalStr = Formatters.formatFileSize(primary.totalBytes)
                         val freeStr = Formatters.formatFileSize(primary.freeBytes)
 
-                        tvStorageUsed.text = getString(R.string.storage_used, usedStr, totalStr)
+                        tvStorageUsed.text = getString(R.string.storage_used_compact, usedStr, totalStr)
                         tvStorageFree.text = getString(R.string.storage_free, freeStr)
                     } catch (e: Exception) {
                         Log.e("MainActivity", "Error updating storage UI", e)
@@ -282,6 +301,8 @@ class MainActivity : BaseActivity() {
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     try {
+                        val animateRows = layoutRecentList.childCount <= 1 &&
+                            MotionUtils.enabled(this@MainActivity)
                         layoutRecentList.removeAllViews()
                         if (recent.isEmpty()) {
                             layoutRecentList.addView(tvRecentEmpty)
@@ -331,12 +352,15 @@ class MainActivity : BaseActivity() {
                                     com.artraw.files.ui.dialog.FileActionDialog.show(this, item)
                                     true
                                 }
-                                row.translationX = 0f
-                                row.translationY = 0f
-                                row.scaleX = 1f
-                                row.scaleY = 1f
                                 row.alpha = 1f
                                 layoutRecentList.addView(row)
+                                if (animateRows) {
+                                    MotionUtils.fadeUp(
+                                        row,
+                                        delayMs = 120L + index * 42L,
+                                        distanceDp = 8f
+                                    )
+                                }
                             }
                         }
                     } catch (e: Exception) {
@@ -382,6 +406,16 @@ class MainActivity : BaseActivity() {
                         )
                     }
                 }
+                if (isActive && animate) {
+                    container.scaleX = 0.94f
+                    container.scaleY = 0.94f
+                    container.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(260)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(1.2f))
+                        .start()
+                }
                 findViewById<TextView>(tvId).setTextColor(tint)
             }
         }
@@ -407,29 +441,46 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private fun applyEntranceMotion() {
-        val cards = listOf(
-            R.id.cardStorage,
-            R.id.cardDeviceMonitor
-        )
-        cards.forEachIndexed { index, id ->
-            findViewById<View>(id)?.let {
-                MotionUtils.pressScale(it, 0.985f)
-                MotionUtils.fadeUp(it, delayMs = index * 50L, distanceDp = 12f)
-            }
+    private fun applyGreeting() {
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val greeting = when {
+            hour < 5 -> "Late night"
+            hour < 12 -> "Good morning"
+            hour < 17 -> "Good afternoon"
+            hour < 21 -> "Good evening"
+            else -> "Good night"
         }
+        findViewById<TextView>(R.id.tvHeaderSubtitle)?.text = "$greeting · your files, in order"
+    }
+
+    private fun applyEntranceMotion() {
+        val quickActions = listOf(
+            R.id.chipBrowseAll, R.id.chipRecent, R.id.chipLargeFiles, R.id.chipDuplicates
+        )
         val categories = listOf(
             R.id.catImages, R.id.catVideos, R.id.catAudio, R.id.catDocuments,
             R.id.catDownloads, R.id.catArchives, R.id.catApks, R.id.catOther
         )
-        categories.forEachIndexed { index, id ->
-            findViewById<View>(id)?.let {
-                MotionUtils.pressScale(it, 0.94f)
-                MotionUtils.stagger(it, index)
-            }
+
+        // Tactile press feedback everywhere the finger can land.
+        findViewById<View>(R.id.cardStorage)?.let { MotionUtils.pressScale(it, 0.99f) }
+        findViewById<View>(R.id.cardDeviceMonitor)?.let { MotionUtils.pressScale(it, 0.99f) }
+        quickActions.forEach { id ->
+            findViewById<View>(id)?.let { MotionUtils.pressScale(it, 0.94f) }
+        }
+        categories.forEach { id ->
+            findViewById<View>(id)?.let { MotionUtils.pressScale(it, 0.95f) }
         }
         findViewById<View>(R.id.btnSettings)?.let { MotionUtils.pressScale(it, 0.9f) }
         findViewById<View>(R.id.btnViewAllRecent)?.let { MotionUtils.pressScale(it, 0.94f) }
+
+        // Reading-order reveal: hero, quick actions, health strip, categories.
+        val sequence = mutableListOf<View>()
+        findViewById<View>(R.id.cardStorage)?.let { sequence.add(it) }
+        quickActions.forEach { id -> findViewById<View>(id)?.let { sequence.add(it) } }
+        findViewById<View>(R.id.cardDeviceMonitor)?.let { sequence.add(it) }
+        categories.forEach { id -> findViewById<View>(id)?.let { sequence.add(it) } }
+        MotionUtils.revealGroup(sequence, startDelayMs = 40L, stepMs = 34L, distanceDp = 14f)
     }
 
     override fun onResume() {

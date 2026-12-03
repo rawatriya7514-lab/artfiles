@@ -23,6 +23,10 @@ open class BaseActivity : Activity() {
 
     private var lastUiMode: Int = Configuration.UI_MODE_NIGHT_UNDEFINED
     private var appliedMode: String = "system"
+    private var hasEntered: Boolean = false
+
+    /** Full-screen media screens opt out so surfaces never flash. */
+    protected open fun animateScreenEntrance(): Boolean = true
 
     override fun attachBaseContext(newBase: Context) {
         val prefs = newBase.getSharedPreferences("artraw_files_prefs", Context.MODE_PRIVATE)
@@ -55,6 +59,17 @@ open class BaseActivity : Activity() {
         if (::baseSettings.isInitialized && baseSettings.themeMode != appliedMode) {
             appliedMode = baseSettings.themeMode
             recreate()
+        } else if (!hasEntered) {
+            hasEntered = true
+            if (animateScreenEntrance()) {
+                window.decorView.post {
+                    if (!isFinishing && !isDestroyed) {
+                        com.artraw.files.util.MotionUtils.enterScreen(
+                            findViewById(android.R.id.content)
+                        )
+                    }
+                }
+            }
         }
     }
 

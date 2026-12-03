@@ -21,8 +21,8 @@
         <RelativeLayout
             android:id="@+id/toolbarNormal"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:paddingStart="10dp"
+            android:layout_height="52dp"
+            android:paddingStart="12dp"
             android:paddingEnd="10dp">
 
             <ImageView
@@ -51,7 +51,8 @@
                 android:text="@string/storage_internal"
                 android:textStyle="bold"
                 android:textColor="@color/aurora_text_primary"
-                android:textSize="16sp" />
+                android:textSize="15.5sp"
+                android:letterSpacing="-0.01" />
 
             <LinearLayout
                 android:id="@+id/layoutNormalActions"
@@ -63,9 +64,9 @@
 
                 <ImageView
                     android:id="@+id/btnSearch"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:padding="8dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="7dp"
                     android:background="@drawable/ripple_aurora"
                     android:src="@drawable/ic_search"
                     android:contentDescription="@string/content_search"
@@ -73,9 +74,9 @@
 
                 <ImageView
                     android:id="@+id/btnSort"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:padding="8dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="7dp"
                     android:background="@drawable/ripple_aurora"
                     android:src="@drawable/ic_sort"
                     android:contentDescription="@string/content_sort"
@@ -83,9 +84,9 @@
 
                 <ImageView
                     android:id="@+id/btnViewToggle"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:padding="8dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="7dp"
                     android:background="@drawable/ripple_aurora"
                     android:src="@drawable/ic_grid"
                     android:contentDescription="@string/content_toggle_view"
@@ -93,9 +94,9 @@
 
                 <ImageView
                     android:id="@+id/btnNewFolder"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:padding="8dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="7dp"
                     android:background="@drawable/ripple_aurora"
                     android:src="@drawable/ic_new_folder"
                     android:contentDescription="@string/content_new_folder"
@@ -103,9 +104,9 @@
 
                 <ImageView
                     android:id="@+id/btnRefresh"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:padding="8dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="7dp"
                     android:background="@drawable/ripple_aurora"
                     android:src="@drawable/ic_refresh"
                     android:contentDescription="@string/content_refresh"
@@ -270,20 +271,20 @@
         <LinearLayout
             android:id="@+id/layoutPcAddressBar"
             android:layout_width="match_parent"
-            android:layout_height="38dp"
+            android:layout_height="40dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:background="@drawable/bg_glass_clay_card"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="4dp"
-            android:paddingStart="8dp"
+            android:background="@drawable/bg_ui_strip"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="8dp"
+            android:paddingStart="10dp"
             android:paddingEnd="4dp">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
                 android:layout_marginStart="2dp"
                 android:src="@drawable/ic_folder"
                 android:tint="@color/aurora_primary"
@@ -337,6 +338,11 @@
                 android:contentDescription="@string/content_type_path"
                 android:tint="@color/aurora_text_secondary" />
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/ui_hairline" />
     </LinearLayout>
 
     <!-- Sticky Paste Toolbar -->
@@ -451,32 +457,34 @@
         <LinearLayout
             android:id="@+id/fabNewFolder"
             android:layout_width="wrap_content"
-            android:layout_height="50dp"
+            android:layout_height="54dp"
             android:layout_gravity="bottom|end"
-            android:layout_marginEnd="18dp"
-            android:layout_marginBottom="18dp"
-            android:background="@drawable/bg_glass_clay_button_primary"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_ui_fab"
             android:orientation="horizontal"
             android:gravity="center"
-            android:paddingStart="18dp"
-            android:paddingEnd="20dp"
+            android:paddingStart="19dp"
+            android:paddingEnd="21dp"
+            android:elevation="6dp"
             android:clickable="true"
             android:focusable="true">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:src="@drawable/ic_new_folder"
                 android:tint="@android:color/white" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="9dp"
                 android:text="New Folder"
                 android:textColor="@android:color/white"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.01" />
         </LinearLayout>
 
         <!-- Loading View -->
@@ -496,12 +504,20 @@
         android:layout_height="1dp"
         android:background="@color/aurora_divider" />
 
-    <!-- Aurora Bottom Navigation Bar -->
+    <!-- Quiet Craft floating dock -->
     <LinearLayout
         android:id="@+id/bottomNavigationBrowser"
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:background="@color/aurora_background_surface"
+        android:layout_height="62dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_ui_dock"
+        android:paddingStart="7dp"
+        android:paddingEnd="7dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:orientation="horizontal"
         android:gravity="center">
 
@@ -510,12 +526,14 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:layout_margin="2dp"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:background="@drawable/bg_ui_dock_socket">
 
             <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:src="@drawable/ic_home"
                 android:tint="@color/aurora_text_secondary"
                 android:contentDescription="@string/content_home" />
@@ -524,9 +542,10 @@
                 android:id="@+id/tvNavHomeBrowser"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="@string/nav_home"
-                android:textColor="@color/aurora_text_primary"
-                android:textSize="11sp"
+                android:textColor="@color/aurora_text_secondary"
+                android:textSize="10sp"
                 android:fontFamily="sans-serif-medium" />
         </LinearLayout>
 
@@ -535,23 +554,27 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:layout_margin="2dp"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:background="@drawable/bg_ui_dock_active">
 
             <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:src="@drawable/ic_folder"
-                android:tint="@color/aurora_text_primary"
+                android:tint="@color/aurora_primary"
                 android:contentDescription="@string/content_browse" />
 
             <TextView
                 android:id="@+id/tvNavBrowseBrowser"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="@string/nav_browse"
-                android:textColor="@color/aurora_text_secondary"
-                android:textSize="11sp"
+                android:textColor="@color/aurora_primary"
+                android:textSize="10sp"
+                android:textStyle="bold"
                 android:fontFamily="sans-serif-medium" />
         </LinearLayout>
 
@@ -560,12 +583,14 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:layout_margin="2dp"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:background="@drawable/bg_ui_dock_socket">
 
             <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:src="@drawable/ic_storage"
                 android:tint="@color/aurora_text_secondary"
                 android:contentDescription="@string/content_analysis" />
@@ -574,9 +599,10 @@
                 android:id="@+id/tvNavAnalysisBrowser"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="@string/nav_analysis"
                 android:textColor="@color/aurora_text_secondary"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:fontFamily="sans-serif-medium" />
         </LinearLayout>
 
@@ -585,12 +611,14 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:layout_margin="2dp"
             android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:background="@drawable/bg_ui_dock_socket">
 
             <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:src="@drawable/ic_settings"
                 android:tint="@color/aurora_text_secondary"
                 android:contentDescription="@string/content_settings" />
@@ -599,9 +627,10 @@
                 android:id="@+id/tvNavSettingsBrowser"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="@string/nav_settings"
                 android:textColor="@color/aurora_text_secondary"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:fontFamily="sans-serif-medium" />
         </LinearLayout>
     </LinearLayout>

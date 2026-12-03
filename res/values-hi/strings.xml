@@ -13,6 +13,7 @@
     <string name="storage_internal">इंटरनल स्टोरेज</string>
     <string name="storage_sdcard">एसडी कार्ड</string>
     <string name="storage_used">%2$s में से %1$s प्रयुक्त</string>
+    <string name="storage_used_compact">%2$s में से %1$s</string>
     <string name="storage_free">%1$s खाली</string>
     <string name="storage_status">स्टोरेज विवरण</string>
 

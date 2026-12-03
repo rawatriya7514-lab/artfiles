@@ -137,7 +137,7 @@ class BrowserActivity : BaseActivity() {
                 val isActive = i == index
                 val container = findViewById<android.widget.LinearLayout>(btnId)
                 container.setBackgroundResource(
-                    if (isActive) R.drawable.bg_clay_dock_active else R.drawable.bg_clay_dock_socket
+                    if (isActive) R.drawable.bg_ui_dock_active else R.drawable.bg_ui_dock_socket
                 )
                 val tint = resources.getColor(
                     if (isActive) R.color.aurora_primary else R.color.aurora_text_secondary,
@@ -155,6 +155,16 @@ class BrowserActivity : BaseActivity() {
                             )
                         }
                     }
+                }
+                if (isActive) {
+                    container.scaleX = 0.94f
+                    container.scaleY = 0.94f
+                    container.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(260)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(1.2f))
+                        .start()
                 }
                 findViewById<android.widget.TextView>(tvId).setTextColor(tint)
             }
@@ -483,6 +493,24 @@ class BrowserActivity : BaseActivity() {
 
     private fun activeAdapter(): FileListAdapter = if (isGridMode) gridAdapter else listAdapter
 
+    private var hasEnteredList = false
+
+    private fun animateListIn() {
+        if (hasEnteredList) return
+        hasEnteredList = true
+        if (!MotionUtils.enabled(this)) return
+        val target = if (isGridMode) gridViewFiles else listViewFiles
+        val density = resources.displayMetrics.density
+        target.alpha = 0f
+        target.translationY = 10f * density
+        target.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(340)
+            .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
+            .start()
+    }
+
     private fun updateViewMode() {
         val icon = findViewById<ImageView>(R.id.btnViewToggle)
         if (isGridMode) {
@@ -523,6 +551,7 @@ class BrowserActivity : BaseActivity() {
                     layoutEmptyState.visibility = View.GONE
                 }
                 updatePasteBar()
+                animateListIn()
             }
         }
     }
@@ -553,11 +582,12 @@ class BrowserActivity : BaseActivity() {
             val tv = TextView(this)
             tv.text = if (segment.absolutePath == "/storage/emulated/0") "Internal" else segment.name
             tv.setTextColor(if (isCurrent) getColor(R.color.aurora_primary) else getColor(R.color.aurora_text_secondary))
-            tv.textSize = 12f
+            tv.textSize = 12.5f
+            tv.letterSpacing = 0f
             if (isCurrent) {
                 tv.typeface = android.graphics.Typeface.DEFAULT_BOLD
             }
-            tv.setPadding(6, 4, 6, 4)
+            tv.setPadding(7, 5, 7, 5)
             tv.setBackgroundResource(R.drawable.ripple_aurora)
             tv.setOnClickListener {
                 loadDirectory(segment)
@@ -568,7 +598,7 @@ class BrowserActivity : BaseActivity() {
                 val sep = TextView(this)
                 sep.text = "›"
                 sep.setTextColor(getColor(R.color.aurora_text_tertiary))
-                sep.textSize = 12f
+                sep.textSize = 12.5f
                 sep.setPadding(1, 4, 1, 4)
                 layoutBreadcrumbs.addView(sep)
             }

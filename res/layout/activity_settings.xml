@@ -46,7 +46,8 @@
                 android:textStyle="bold"
                 android:textColor="@color/aurora_text_primary"
                 android:fontFamily="sans-serif-medium"
-                android:textSize="20sp" />
+                android:letterSpacing="-0.01"
+                android:textSize="18sp" />
         </RelativeLayout>
     </LinearLayout>
 
@@ -72,11 +73,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="APPEARANCE &amp; DISPLAY"
-                android:textColor="@color/aurora_primary"
-                android:textSize="12sp"
+                android:textColor="@color/aurora_text_tertiary"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.08"
+                android:letterSpacing="0.1"
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="8dp" />
 
@@ -243,11 +244,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="FILE MANAGEMENT &amp; STORAGE"
-                android:textColor="@color/aurora_primary"
-                android:textSize="12sp"
+                android:textColor="@color/aurora_text_tertiary"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.08"
+                android:letterSpacing="0.1"
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="8dp" />
 
@@ -616,11 +617,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="STORAGE &amp; SECURITY TOOLS"
-                android:textColor="@color/aurora_primary"
-                android:textSize="12sp"
+                android:textColor="@color/aurora_text_tertiary"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.08"
+                android:letterSpacing="0.1"
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="8dp" />
 
@@ -963,11 +964,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="SUPPORT &amp; AD PREFERENCES"
-                android:textColor="@color/aurora_primary"
-                android:textSize="12sp"
+                android:textColor="@color/aurora_text_tertiary"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.08"
+                android:letterSpacing="0.1"
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="8dp" />
 
@@ -1133,11 +1134,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="ABOUT &amp; PRIVACY"
-                android:textColor="@color/aurora_primary"
-                android:textSize="12sp"
+                android:textColor="@color/aurora_text_tertiary"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.08"
+                android:letterSpacing="0.1"
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="8dp" />
 

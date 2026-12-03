@@ -4,19 +4,19 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:layout_marginStart="4dp"
-    android:layout_marginEnd="4dp"
-    android:layout_marginTop="3dp"
-    android:layout_marginBottom="3dp"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
+    android:layout_marginStart="2dp"
+    android:layout_marginEnd="2dp"
+    android:layout_marginTop="2dp"
+    android:layout_marginBottom="2dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="8dp"
     android:paddingTop="9dp"
     android:paddingBottom="9dp"
     android:background="@drawable/bg_clay_file_item">
 
     <android.widget.FrameLayout
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
         android:layout_gravity="center_vertical"
         android:clipToOutline="true"
         android:padding="6dp"
@@ -58,7 +58,7 @@
         android:layout_weight="1"
         android:layout_gravity="center_vertical"
         android:layout_marginStart="12dp"
-        android:layout_marginEnd="6dp"
+        android:layout_marginEnd="4dp"
         android:orientation="vertical">
 
         <android.widget.TextView
@@ -69,9 +69,9 @@
             android:ellipsize="end"
             android:textStyle="bold"
             android:textColor="@color/aurora_text_primary"
-            android:textSize="13sp"
-            android:fontFamily="sans-serif-medium"
-            style="@style/Widget.ArtrawFiles.Text.Body" />
+            android:textSize="13.5sp"
+            android:letterSpacing="-0.005"
+            android:fontFamily="sans-serif-medium" />
 
         <android.widget.TextView
             android:id="@+id/tvFileMeta"
@@ -81,22 +81,21 @@
             android:singleLine="true"
             android:ellipsize="end"
             android:textColor="@color/aurora_text_secondary"
-            android:textSize="11sp"
+            android:textSize="10.5sp"
             android:fontFamily="monospace"
-            android:letterSpacing="0.02"
-            style="@style/Widget.ArtrawFiles.Text.Caption" />
+            android:letterSpacing="0.01" />
     </android.widget.LinearLayout>
 
     <!-- 1-Tap Copy Path Button -->
     <ImageView
         android:id="@+id/btnItemCopyPath"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_gravity="center_vertical"
-        android:padding="8dp"
+        android:padding="7dp"
         android:background="@drawable/ripple_aurora"
         android:src="@drawable/ic_copy"
-        android:tint="@color/aurora_text_secondary"
+        android:tint="@color/aurora_text_tertiary"
         android:contentDescription="@string/content_copy_current_path" />
 
     <android.widget.CheckBox

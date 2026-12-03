@@ -633,6 +633,11 @@
                     android:textSize="12sp" />
             </LinearLayout>
         </HorizontalScrollView>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/ui_hairline" />
     </LinearLayout>
 
     <!-- Main Content Grid Area -->

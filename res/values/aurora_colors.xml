@@ -32,27 +32,27 @@
     <color name="aurora_accent_blue_container">#E2EBF6</color>
     <color name="aurora_accent_blue_glow">#6D9BD1</color>
     <color name="aurora_on_blue">#FFFFFF</color>
-    <color name="cyber_green">#10B981</color>
-    <color name="cyber_green_glow">#34D399</color>
-    <color name="cyber_cyan">#06B6D4</color>
-    <color name="cyber_violet">#A855F7</color>
-    <color name="cyber_amber">#F59E0B</color>
+    <color name="cyber_green">#3F8166</color>
+    <color name="cyber_green_glow">#5FA184</color>
+    <color name="cyber_cyan">#3F6FA8</color>
+    <color name="cyber_violet">#6B5A9E</color>
+    <color name="cyber_amber">#9A6B1F</color>
 
     <!-- Cyberpunk Neo-Futurism & Chatak Vibrant Tokens -->
-    <color name="neon_violet">#A855F7</color>
-    <color name="neon_violet_glow">#C084FC</color>
-    <color name="neon_cyan">#00F2FE</color>
-    <color name="neon_cyan_glow">#4FACFE</color>
-    <color name="neon_pink">#FF007F</color>
-    <color name="neon_pink_glow">#FF53A5</color>
-    <color name="neon_green">#00FFA3</color>
-    <color name="neon_green_glow">#4EFA9D</color>
-    <color name="neon_amber">#FFB703</color>
+    <color name="neon_violet">#6B5A9E</color>
+    <color name="neon_violet_glow">#8C7BBF</color>
+    <color name="neon_cyan">#3F6FA8</color>
+    <color name="neon_cyan_glow">#6D9BD1</color>
+    <color name="neon_pink">#B23B3B</color>
+    <color name="neon_pink_glow">#D06A6A</color>
+    <color name="neon_green">#3F8166</color>
+    <color name="neon_green_glow">#5FA184</color>
+    <color name="neon_amber">#9A6B1F</color>
 
     <!-- Contemporary gradient stops (light) -->
-    <color name="aurora_gradient_start">#F8FAFD</color>
-    <color name="aurora_gradient_mid">#EEF3F9</color>
-    <color name="aurora_gradient_end">#F5F0EF</color>
+    <color name="aurora_gradient_start">#FBFCFE</color>
+    <color name="aurora_gradient_mid">#F5F7FB</color>
+    <color name="aurora_gradient_end">#F0F4F9</color>
     <color name="aurora_nebula_purple">#EAE5F4</color>
     <color name="aurora_heaven_gold">#A97C2F</color>
     <color name="aurora_heaven_silver">#7C889C</color>
@@ -128,15 +128,46 @@
     <color name="selection_overlay">#1FA94B47</color>
 
     <!-- Gallery Dual-Theme Adaptive Tokens (Light: Editorial Art Gallery) -->
-    <color name="gallery_bg_canvas">#FAF8F5</color>
+    <color name="gallery_bg_canvas">#F4F6FA</color>
     <color name="gallery_card_surface">#FFFFFF</color>
-    <color name="gallery_card_border">#E5E0D8</color>
-    <color name="gallery_text_title">#121316</color>
+    <color name="gallery_card_border">#E9EEF5</color>
+    <color name="gallery_text_title">#1B2430</color>
     <color name="gallery_text_subtitle">#55627A</color>
     <color name="gallery_glass_dock">#F2FFFFFF</color>
-    <color name="gallery_glass_dock_border">#26000000</color>
+    <color name="gallery_glass_dock_border">#1A1B2430</color>
     <color name="gallery_accent_cyan">#00F0FF</color>
     <color name="gallery_accent_purple">#A855F7</color>
     <color name="gallery_accent_coral">#FF4757</color>
     <color name="gallery_accent_glow">#14A855F7</color>
+
+    <!-- ====================================================================== -->
+    <!-- QUIET CRAFT — shared surfaces for the refined home / browser shell     -->
+    <!-- Soft porcelain, warm rim light, one crimson note per screen            -->
+    <!-- ====================================================================== -->
+    <color name="ui_canvas">#F4F6FA</color>
+    <color name="ui_surface">#FFFFFF</color>
+    <color name="ui_surface_soft">#F7F9FC</color>
+    <color name="ui_surface_sunken">#EEF2F7</color>
+    <color name="ui_hairline">#E9EEF5</color>
+    <color name="ui_hairline_strong">#DCE4EF</color>
+    <color name="ui_hero_start">#FFF9F7</color>
+    <color name="ui_hero_mid">#FBFBFD</color>
+    <color name="ui_hero_end">#F1F5FB</color>
+    <color name="ui_hero_rim">#F1DDDB</color>
+    <color name="ui_track">#E8EDF5</color>
+    <color name="ui_nav_active_bg">#F8E8E6</color>
+    <color name="ui_chip_icon_bg">#F4F7FB</color>
+    <color name="ui_dock_top">#FFFFFF</color>
+    <color name="ui_dock_bottom">#F6F8FC</color>
+    <color name="ui_scrim_soft">#0A000000</color>
+    <color name="ui_glow_warm">#1FD98A82</color>
+    <!-- Soft category washes for icon containers -->
+    <color name="cat_images_soft">#1A3F6FA8</color>
+    <color name="cat_videos_soft">#1A6B5A9E</color>
+    <color name="cat_audio_soft">#1A3F8166</color>
+    <color name="cat_documents_soft">#1A9A6B1F</color>
+    <color name="cat_downloads_soft">#1A2F7186</color>
+    <color name="cat_archives_soft">#1AA94B47</color>
+    <color name="cat_apks_soft">#1A4A7A4E</color>
+    <color name="cat_other_soft">#1A5F6B7C</color>
 </resources>

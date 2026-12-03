@@ -2,20 +2,17 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/aurora_surface_variant" />
-            <corners android:radius="14dp" />
-            <stroke
-                android:width="1dp"
-                android:color="@color/aurora_outline_variant" />
+            <solid android:color="@color/ui_surface_sunken" />
+            <corners android:radius="16dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/aurora_background_surface" />
-            <corners android:radius="14dp" />
+            <solid android:color="@color/ui_surface" />
+            <corners android:radius="16dp" />
             <stroke
                 android:width="1dp"
-                android:color="@color/aurora_outline" />
+                android:color="@color/ui_hairline" />
         </shape>
     </item>
 </selector>

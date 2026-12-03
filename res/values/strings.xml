@@ -15,6 +15,7 @@
     <string name="storage_internal">Internal Storage</string>
     <string name="storage_sdcard">SD Card</string>
     <string name="storage_used">%1$s of %2$s used</string>
+    <string name="storage_used_compact">%1$s of %2$s</string>
     <string name="storage_free">%1$s free</string>
     <string name="storage_status">Storage Overview</string>
 

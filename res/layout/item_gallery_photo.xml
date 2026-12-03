@@ -19,9 +19,9 @@
     <!-- Subtle bottom gradient scrim for badge readability -->
     <View
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="60dp"
         android:layout_gravity="bottom"
-        android:background="#4D000000" />
+        android:background="@drawable/bg_gallery_scrim" />
 
     <!-- Favorite Star Badge -->
     <ImageView
@@ -32,7 +32,7 @@
         android:layout_margin="6dp"
         android:padding="2dp"
         android:src="@drawable/ic_star_filled"
-        android:tint="@color/neon_amber"
+        android:tint="@color/aurora_warning"
         android:visibility="gone"
         android:contentDescription="Favorite" />
 
@@ -43,7 +43,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top|start"
         android:layout_margin="6dp"
-        android:background="@drawable/bg_gallery_exif_badge"
+        android:background="@drawable/bg_gallery_badge_dark"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
         android:paddingTop="2dp"
@@ -119,7 +119,7 @@
         android:layout_margin="6dp"
         android:background="@drawable/ripple_aurora"
         android:src="@drawable/ic_check_circle_outline"
-        android:tint="@color/neon_cyan"
+        android:tint="@color/aurora_secondary"
         android:visibility="gone"
         android:contentDescription="Select" />
 

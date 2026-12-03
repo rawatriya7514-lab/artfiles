@@ -23,6 +23,8 @@ import java.util.Locale
 
 class VideoPlayerActivity : BaseActivity() {
 
+    override fun animateScreenEntrance(): Boolean = false
+
     companion object {
         const val EXTRA_FILE_PATH = "extra_file_path"
         private const val HIDE_CONTROLS_DELAY = 3500L

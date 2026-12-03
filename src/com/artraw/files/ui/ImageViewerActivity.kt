@@ -59,6 +59,8 @@ import kotlin.math.abs
  */
 class ImageViewerActivity : BaseActivity() {
 
+    override fun animateScreenEntrance(): Boolean = false
+
     companion object {
         const val EXTRA_FILE_PATH = "extra_file_path"
 

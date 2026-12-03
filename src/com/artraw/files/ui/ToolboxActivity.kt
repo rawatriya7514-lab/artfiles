@@ -121,7 +121,7 @@ class ToolboxActivity : BaseActivity() {
         sections.forEach { (label, entries) ->
             val header = TextView(this).apply {
                 text = label
-                setTextColor(getColor(R.color.aurora_primary))
+                setTextColor(getColor(R.color.aurora_text_tertiary))
                 textSize = 11f
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
                 letterSpacing = 0.12f
@@ -131,7 +131,7 @@ class ToolboxActivity : BaseActivity() {
 
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundResource(R.drawable.bg_glass_clay_card)
+                setBackgroundResource(R.drawable.bg_ui_strip)
                 setPadding(dp(7), dp(4), dp(7), dp(4))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
