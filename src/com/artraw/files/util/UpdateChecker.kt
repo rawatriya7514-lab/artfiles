@@ -2,9 +2,15 @@ package com.artraw.files.util
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -39,10 +45,13 @@ object UpdateChecker {
     private const val PREFS_NAME = "artfiles_update_prefs"
     private const val KEY_LAST_CHECK_TIME = "last_check_time"
     private const val KEY_DISMISSED_VERSION = "dismissed_version"
+    private const val KEY_NOTIFIED_VERSION = "notified_version"
+    private const val CHANNEL_ID = "artfiles_updates"
+    private const val NOTIFICATION_ID = 4001
 
     // Fallback constants if PackageManager is unavailable
-    const val CURRENT_VERSION = "1.3.4"
-    const val CURRENT_VERSION_CODE = 11
+    const val CURRENT_VERSION = "1.3.5"
+    const val CURRENT_VERSION_CODE = 12
 
     /**
      * Dynamically reads installed app version from PackageManager.
@@ -100,6 +109,12 @@ object UpdateChecker {
                     if (!force && dismissed == latestVersion) {
                         Log.d(TAG, "Update $latestVersion already dismissed by user.")
                         return@Thread
+                    }
+
+                    val notified = prefs.getString(KEY_NOTIFIED_VERSION, "")
+                    if (force || notified != latestVersion) {
+                        showUpdateNotification(activity.applicationContext, latestVersion, currentVer)
+                        prefs.edit().putString(KEY_NOTIFIED_VERSION, latestVersion).apply()
                     }
 
                     Handler(Looper.getMainLooper()).post {
@@ -183,6 +198,56 @@ object UpdateChecker {
             if (newPart < currPart) return false
         }
         return false // Equal versions
+    }
+
+    /**
+     * Posts an Android system notification when a newer ArtFiles release is available.
+     */
+    fun showUpdateNotification(context: Context, latestVersion: String, currentVersion: String) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val granted = context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED
+                if (!granted) return
+            }
+
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    "App Updates",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = "Notifies when a new version of ArtFiles is available on GitHub"
+                }
+                nm.createNotificationChannel(channel)
+            }
+
+            val releaseIntent = Intent(Intent.ACTION_VIEW, Uri.parse("$GITHUB_RELEASES_URL/latest"))
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            val pendingIntent = PendingIntent.getActivity(context, NOTIFICATION_ID, releaseIntent, flags)
+
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, CHANNEL_ID)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(context)
+            }
+
+            val notification = builder
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle("ArtFiles v$latestVersion Available")
+                .setContentText("Tap to download update (installed: v$currentVersion)")
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+                .build()
+
+            nm.notify(NOTIFICATION_ID, notification)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not post update notification: ${t.message}")
+        }
     }
 
     /**

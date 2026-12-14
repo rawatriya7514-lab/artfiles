@@ -91,9 +91,23 @@ class MainActivity : BaseActivity() {
 
         // Check storage permission on app launch
         checkPermissionsAndLoad()
+        requestNotificationPermissionIfNeeded()
 
         // Check for app updates on startup
         UpdateChecker.checkForUpdates(this)
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            val perm = android.Manifest.permission.POST_NOTIFICATIONS
+            if (checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                val prefs = getSharedPreferences("artfiles_prefs", MODE_PRIVATE)
+                if (!prefs.getBoolean("asked_notif_perm", false)) {
+                    prefs.edit().putBoolean("asked_notif_perm", true).apply()
+                    requestPermissions(arrayOf(perm), 1002)
+                }
+            }
+        }
     }
 
     private fun initViews() {
