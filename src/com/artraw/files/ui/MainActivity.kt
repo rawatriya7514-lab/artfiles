@@ -317,6 +317,7 @@ class MainActivity : BaseActivity() {
                             MotionUtils.enabled(this@MainActivity)
                         layoutRecentList.removeAllViews()
                         if (recent.isEmpty()) {
+                            tvRecentEmpty.visibility = View.VISIBLE
                             layoutRecentList.addView(tvRecentEmpty)
                             tvRecentEmpty.text = getString(R.string.search_no_results)
                         } else {

@@ -437,8 +437,8 @@ class CategoryActivity : BaseActivity() {
             tvCatItemCount.text = "${cached.size} files"
             layoutCatEmpty.visibility = if (cached.isEmpty()) View.VISIBLE else View.GONE
 
-            // If cache was loaded recently (within TTL), skip disk traversal
-            if (com.artraw.files.repository.CategoryDataRepository.isCacheFresh(catId)) {
+            // Always refresh "recent" in background so newly saved files appear immediately
+            if (catId != "recent" && com.artraw.files.repository.CategoryDataRepository.isCacheFresh(catId)) {
                 return
             }
         } else {

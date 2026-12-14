@@ -248,11 +248,14 @@ class FileRepository(private val context: Context) {
                 val modIdx = c.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED)
                 val mimeIdx = c.getColumnIndex(MediaStore.MediaColumns.MIME_TYPE)
 
-                while (c.moveToNext() && items.size < limit) {
+                var inspected = 0
+                val maxInspect = maxOf(limit * 5, 250)
+                while (c.moveToNext() && items.size < limit && inspected < maxInspect) {
+                    inspected++
                     val path = if (dataIdx != -1) c.getString(dataIdx) else null
-                    if (!path.isNullOrEmpty() && !path.contains("/.")) {
+                    if (!path.isNullOrEmpty() && !path.contains("/.") && !path.contains("/.trashed-")) {
                         val file = File(path)
-                        if (file.exists() && !file.isDirectory) {
+                        if (file.exists() && !file.isDirectory && !file.name.startsWith(".") && !PathSecurity.isAndroidRestrictedStorage(file)) {
                             val name = if (nameIdx != -1) c.getString(nameIdx) ?: file.name else file.name
                             val size = if (sizeIdx != -1) {
                                 val s = c.getLong(sizeIdx)
@@ -260,7 +263,8 @@ class FileRepository(private val context: Context) {
                             } else file.length()
                             val mod = if (modIdx != -1) {
                                 val m = c.getLong(modIdx)
-                                if (m > 0) m * 1000L else file.lastModified()
+                                val ms = if (m > 0) m * 1000L else 0L
+                                maxOf(ms, file.lastModified())
                             } else file.lastModified()
                             val mime = if (mimeIdx != -1) c.getString(mimeIdx) ?: MimeTypes.getMimeType(file) else MimeTypes.getMimeType(file)
                             val ext = MimeTypes.getExtension(name)
@@ -400,43 +404,56 @@ class FileRepository(private val context: Context) {
         val wanted = limit.coerceIn(1, 2000)
         val resultMap = LinkedHashMap<String, FileItem>(wanted * 2)
 
-        // 1. MediaStore: already deduplicated and sorted newest-first by the OS.
-        for (item in queryRecentMediaStore(wanted)) {
+        // 1. MediaStore: fast OS index (fetch enough candidates so local newer files still win).
+        for (item in queryRecentMediaStore(maxOf(wanted, 60))) {
             resultMap[item.path] = item
         }
 
-        // 2. The handful of folders users actually save into (single level, no recursion).
-        //    Files are ordered first and only the newest few are converted to FileItems,
-        //    so a folder with thousands of photos costs a handful of stats, not thousands
-        //    of object builds.
+        // 2. Always check real user folders (2 levels deep, 250ms budget) so newly saved,
+        //    downloaded, or edited files show up immediately even before MediaStore indexes them.
         val root = getPrimaryStorageRoot()
-        if (resultMap.size < wanted) {
-            val quickDirs = listOf(
-                File(root, "Download"),
-                File(root, "Downloads"),
-                File(root, "DCIM/Camera"),
-                File(root, "DCIM"),
-                File(root, "Pictures"),
-                File(root, "Pictures/Screenshots"),
-                File(root, "Movies"),
-                File(root, "Music"),
-                File(root, "Documents"),
-                File(root, "Android/media")
-            )
-            val candidates = ArrayList<File>(64)
-            for (d in quickDirs) {
-                if (!d.isDirectory) continue
-                d.listFiles()?.forEach { f ->
-                    if (!f.isDirectory && !f.name.startsWith(".")) candidates.add(f)
+        val quickDirs = listOf(
+            File(root, "Download"),
+            File(root, "Downloads"),
+            File(root, "DCIM"),
+            File(root, "Pictures"),
+            File(root, "Movies"),
+            File(root, "Music"),
+            File(root, "Documents"),
+            File(root, "Recordings"),
+            File(root, "snaptube"),
+            File(root, "Telegram"),
+            File(root, "WhatsApp/Media"),
+            File(root, "Android/media")
+        )
+        val candidates = ArrayList<File>(128)
+        val fsDeadline = System.currentTimeMillis() + 250L
+        fun collectQuick(dir: File, depth: Int) {
+            if (depth > 2 || System.currentTimeMillis() > fsDeadline) return
+            if (!dir.isDirectory || PathSecurity.isAndroidRestrictedStorage(dir)) return
+            val children = dir.listFiles() ?: return
+            for (f in children) {
+                if (f.name.startsWith(".")) continue
+                if (f.isDirectory) {
+                    if (depth < 2) collectQuick(f, depth + 1)
+                } else {
+                    candidates.add(f)
                 }
+                if (System.currentTimeMillis() > fsDeadline) return
             }
-            candidates.sortByDescending { it.lastModified() }
-            val stopAt = wanted + 50
-            for (f in candidates) {
-                if (resultMap.size >= stopAt) break
-                if (!resultMap.containsKey(f.absolutePath)) {
-                    resultMap[f.absolutePath] = mapToFileItem(f)
-                }
+        }
+        for (d in quickDirs) {
+            if (System.currentTimeMillis() > fsDeadline) break
+            if (d.isDirectory) collectQuick(d, 0)
+        }
+        candidates.sortByDescending { it.lastModified() }
+        val takeCount = minOf(candidates.size, wanted + 60)
+        for (i in 0 until takeCount) {
+            val f = candidates[i]
+            val abs = f.absolutePath
+            val existing = resultMap[abs]
+            if (existing == null || f.lastModified() > existing.lastModified) {
+                resultMap[abs] = mapToFileItem(f)
             }
         }
 
